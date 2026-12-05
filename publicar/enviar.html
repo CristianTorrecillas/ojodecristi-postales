@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Enviando fotos…</title></head>
+<body style="font-family:sans-serif;padding:20px">
+<p id="s">Enviando fotos a Business Suite…</p>
+<script>
+// Uso: enviar.html?d=01-villa-victoria/original&f=01-portada.jpg,02-marco-01.jpg,...
+(async () => {
+  const p = new URLSearchParams(location.search);
+  const dir = p.get('d'); const names = (p.get('f') || '').split(',').filter(Boolean);
+  const s = document.getElementById('s');
+  try {
+    const files = [];
+    for (const n of names) {
+      const r = await fetch(dir + '/' + n, { cache: 'no-store' });
+      if (!r.ok) throw new Error(n + ' ' + r.status);
+      files.push(new File([await r.blob()], n, { type: 'image/jpeg' }));
+    }
+    if (!window.opener) throw new Error('sin ventana de origen');
+    window.opener.postMessage({ tipo: 'ojodecristi-fotos', files }, 'https://business.facebook.com');
+    s.textContent = 'Listo: ' + files.length + ' fotos enviadas. Podés cerrar esta ventana.';
+    setTimeout(() => window.close(), 1500);
+  } catch (e) { s.textContent = 'Error: ' + e.message; }
+})();
+</script>
+</body></html>
